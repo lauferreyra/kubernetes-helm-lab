@@ -1,0 +1,13 @@
+apiVersion: k8s.ovn.org/v1
+kind: EgressIP
+metadata:
+  name: test-qa-egress-ip
+spec:
+  egressIPs:
+    - 10.0.10.101
+    - 10.0.10.102
+    - 10.0.10.103
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: test-qa
+  podSelector: {}

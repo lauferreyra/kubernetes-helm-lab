@@ -1,0 +1,203 @@
+nameOverride: ""
+fullnameOverride: ""
+
+namespace:
+  create: true
+  name: test-qa
+  labels:
+    environment: qa
+  annotations: {}
+
+serviceAccount:
+  create: true
+  name: ""
+  automountServiceAccountToken: false
+  annotations: {}
+
+frontend:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: test-frontend
+    tag: local
+    pullPolicy: Never
+  containerPort: 8080
+  service:
+    name: frontend
+    type: ClusterIP
+    port: 80
+  probes:
+    readiness:
+      path: /
+      initialDelaySeconds: 5
+      periodSeconds: 5
+    liveness:
+      path: /
+      initialDelaySeconds: 15
+      periodSeconds: 10
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+backend:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: test-backend
+    tag: local
+    pullPolicy: Never
+  containerPort: 3000
+  service:
+    name: backend
+    type: ClusterIP
+    port: 3000
+  healthPath: /health
+  env: {}
+  probes:
+    readiness:
+      initialDelaySeconds: 8
+      periodSeconds: 5
+    liveness:
+      initialDelaySeconds: 20
+      periodSeconds: 10
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+mongodb:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: mongo
+    tag: "8"
+    pullPolicy: IfNotPresent
+  containerPort: 27017
+  service:
+    name: mongodb
+    type: ClusterIP
+    port: 27017
+  database: testdb
+  persistence:
+    enabled: true
+    storageClass: ""
+    accessModes:
+      - ReadWriteOnce
+    size: 2Gi
+    annotations: {}
+  probes:
+    readiness:
+      initialDelaySeconds: 10
+      periodSeconds: 5
+    liveness:
+      initialDelaySeconds: 30
+      periodSeconds: 10
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 768Mi
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+secrets:
+  # local: Helm creates a Kubernetes Secret.
+  # external: External Secrets Operator creates it from a SecretStore.
+  mode: local
+  existingSecret: ""
+  secretName: ""
+  local:
+    rootUsername: testadmin
+    rootPassword: change-me-local-only
+    database: testdb
+  external:
+    refreshInterval: 1h
+    secretStore:
+      create: true
+      name: ""
+      kind: SecretStore
+      provider: fake
+      fakeData:
+        rootUsername:
+          key: /test/qa/mongodb/root-username
+          value: testadmin
+        rootPassword:
+          key: /test/qa/mongodb/root-password
+          value: change-me-local-only
+        database:
+          key: /test/qa/mongodb/database
+          value: testdb
+    remoteRefs:
+      rootUsername: /test/qa/mongodb/root-username
+      rootPassword: /test/qa/mongodb/root-password
+      database: /test/qa/mongodb/database
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 10m
+  hosts:
+    - host: test.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+networkPolicy:
+  enabled: true
+  defaultDeny: true
+  allowDns: true
+  ingressController:
+    enabled: true
+    namespaceSelector:
+      kubernetes.io/metadata.name: ingress-nginx
+    podSelector:
+      app.kubernetes.io/name: ingress-nginx
+  traefikController:
+    enabled: false
+    namespaceSelector:
+      kubernetes.io/metadata.name: kube-system
+    podSelector:
+      app.kubernetes.io/name: traefik
+  externalEgress:
+    frontend: []
+    backend: []
+
+minikubeCompatibility:
+  createOpenShiftPlaceholders: true
+
+openshift:
+  enabled: false
+  project:
+    enabled: false
+    displayName: Test QA
+    description: React + NestJS + MongoDB
+  egressIP:
+    enabled: false
+    addresses: []
+  egressFirewall:
+    enabled: false
+    rules: []

@@ -1,0 +1,15 @@
+apiVersion: v2
+name: test-platform
+description: React frontend, NestJS backend and MongoDB for Minikube and Kubernetes labs
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+kubeVersion: ">=1.25.0-0"
+keywords:
+  - react
+  - nestjs
+  - mongodb
+  - minikube
+  - networkpolicy
+maintainers:
+  - name: Web Empresas Lab

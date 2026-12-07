@@ -1,0 +1,111 @@
+namespace:
+  create: true
+  name: test-qa
+  labels:
+    environment: qa
+
+frontend:
+  replicaCount: 1
+  image:
+    repository: test-frontend
+    tag: qa
+    pullPolicy: Never
+  service:
+    name: frontend
+    type: ClusterIP
+    port: 80
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+backend:
+  replicaCount: 1
+  image:
+    repository: test-backend
+    tag: qa
+    pullPolicy: Never
+  service:
+    name: backend
+    type: ClusterIP
+    port: 3000
+  env:
+    NODE_ENV: qa
+    LOG_LEVEL: debug
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+mongodb:
+  image:
+    repository: mongo
+    tag: "8"
+    pullPolicy: IfNotPresent
+  service:
+    name: mongodb
+    type: ClusterIP
+    port: 27017
+  persistence:
+    enabled: true
+    size: 2Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 768Mi
+
+secrets:
+  mode: local
+  local:
+    rootUsername: qaadmin
+    rootPassword: change-me-qa-local-only
+    database: testdbqa
+  external:
+    secretStore:
+      fakeData:
+        rootUsername:
+          key: /test/qa/mongodb/root-username
+          value: qaadmin
+        rootPassword:
+          key: /test/qa/mongodb/root-password
+          value: change-me-qa-local-only
+        database:
+          key: /test/qa/mongodb/database
+          value: testdbqa
+    remoteRefs:
+      rootUsername: /test/qa/mongodb/root-username
+      rootPassword: /test/qa/mongodb/root-password
+      database: /test/qa/mongodb/database
+
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: test-qa.local
+      paths:
+        - path: /
+          pathType: Prefix
+
+networkPolicy:
+  enabled: true
+  defaultDeny: true
+  allowDns: true
+  ingressController:
+    enabled: true
+  traefikController:
+    enabled: false
+
+minikubeCompatibility:
+  createOpenShiftPlaceholders: true
+
+openshift:
+  enabled: false

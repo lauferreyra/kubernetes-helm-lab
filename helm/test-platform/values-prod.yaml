@@ -1,0 +1,111 @@
+namespace:
+  create: true
+  name: test-prod
+  labels:
+    environment: prod
+
+frontend:
+  replicaCount: 3
+  image:
+    repository: test-frontend
+    tag: prod
+    pullPolicy: Never
+  service:
+    name: frontend
+    type: ClusterIP
+    port: 80
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+backend:
+  replicaCount: 3
+  image:
+    repository: test-backend
+    tag: prod
+    pullPolicy: Never
+  service:
+    name: backend
+    type: ClusterIP
+    port: 3000
+  env:
+    NODE_ENV: production
+    LOG_LEVEL: info
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+mongodb:
+  image:
+    repository: mongo
+    tag: "8"
+    pullPolicy: IfNotPresent
+  service:
+    name: mongodb
+    type: ClusterIP
+    port: 27017
+  persistence:
+    enabled: true
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+
+secrets:
+  mode: local
+  local:
+    rootUsername: prodadmin
+    rootPassword: change-me-prod-local-only
+    database: testdbprod
+  external:
+    secretStore:
+      fakeData:
+        rootUsername:
+          key: /test/prod/mongodb/root-username
+          value: prodadmin
+        rootPassword:
+          key: /test/prod/mongodb/root-password
+          value: change-me-prod-local-only
+        database:
+          key: /test/prod/mongodb/database
+          value: testdbprod
+    remoteRefs:
+      rootUsername: /test/prod/mongodb/root-username
+      rootPassword: /test/prod/mongodb/root-password
+      database: /test/prod/mongodb/database
+
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: test-prod.local
+      paths:
+        - path: /
+          pathType: Prefix
+
+networkPolicy:
+  enabled: true
+  defaultDeny: true
+  allowDns: true
+  ingressController:
+    enabled: true
+  traefikController:
+    enabled: false
+
+minikubeCompatibility:
+  createOpenShiftPlaceholders: true
+
+openshift:
+  enabled: false

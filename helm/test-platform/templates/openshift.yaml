@@ -1,0 +1,36 @@
+{{- if .Values.openshift.enabled }}
+{{- if .Values.openshift.project.enabled }}
+apiVersion: project.openshift.io/v1
+kind: Project
+metadata:
+  name: {{ include "test-platform.namespace" . }}
+  annotations:
+    openshift.io/display-name: {{ .Values.openshift.project.displayName | quote }}
+    openshift.io/description: {{ .Values.openshift.project.description | quote }}
+---
+{{- end }}
+{{- if .Values.openshift.egressIP.enabled }}
+apiVersion: k8s.ovn.org/v1
+kind: EgressIP
+metadata:
+  name: {{ include "test-platform.fullname" . }}
+spec:
+  egressIPs:
+    {{- toYaml .Values.openshift.egressIP.addresses | nindent 4 }}
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: {{ include "test-platform.namespace" . }}
+  podSelector: {}
+---
+{{- end }}
+{{- if .Values.openshift.egressFirewall.enabled }}
+apiVersion: k8s.ovn.org/v1
+kind: EgressFirewall
+metadata:
+  name: default
+  namespace: {{ include "test-platform.namespace" . }}
+spec:
+  egress:
+    {{- toYaml .Values.openshift.egressFirewall.rules | nindent 4 }}
+{{- end }}
+{{- end }}

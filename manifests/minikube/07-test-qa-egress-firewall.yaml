@@ -1,0 +1,11 @@
+# EgressFirewall es un CRD de OpenShift/OVN y no existe en Minikube.
+# El control de salida interno se implementa con NetworkPolicy.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: egress-firewall-not-applicable
+  namespace: test-qa
+data:
+  platform: minikube
+  replacement: "NetworkPolicy egress rules"
+  note: "NetworkPolicy estándar trabaja principalmente con pods, namespaces, puertos e ipBlock; no equivale completamente a EgressFirewall por DNS de OpenShift."

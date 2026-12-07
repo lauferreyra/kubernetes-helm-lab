@@ -1,0 +1,12 @@
+# Minikube/Kubernetes no posee el recurso Project de OpenShift.
+# Este ConfigMap conserva metadata equivalente para fines didácticos.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: test-qa-project-metadata
+  namespace: test-qa
+  labels:
+    app.kubernetes.io/part-of: test-platform
+data:
+  displayName: "Test QA"
+  description: "Proyecto local React + NestJS + MongoDB sobre Minikube"

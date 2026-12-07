@@ -1,0 +1,13 @@
+{{- if .Values.minikubeCompatibility.createOpenShiftPlaceholders }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "test-platform.fullname" . }}-openshift-differences
+  namespace: {{ include "test-platform.namespace" . }}
+  labels:
+    {{- include "test-platform.labels" . | nindent 4 }}
+data:
+  project: "Kubernetes/Minikube uses Namespace; OpenShift adds the Project API."
+  egressIP: "EgressIP requires OpenShift OVN-Kubernetes and is not created in Minikube."
+  egressFirewall: "EgressFirewall requires OpenShift OVN-Kubernetes; this chart uses NetworkPolicy in Minikube."
+{{- end }}

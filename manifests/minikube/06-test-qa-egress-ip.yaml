@@ -1,0 +1,11 @@
+# EgressIP (k8s.ovn.org/v1) es exclusivo de OpenShift con OVN-Kubernetes.
+# Minikube no puede asignar tres IP públicas/fijas de salida de esta manera.
+# Este ConfigMap documenta la diferencia sin crear un recurso inexistente.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: egress-ip-not-applicable
+  namespace: test-qa
+data:
+  platform: minikube
+  explanation: "EgressIP requiere OpenShift/OVN-Kubernetes; en Minikube la salida utiliza la IP del nodo/driver."

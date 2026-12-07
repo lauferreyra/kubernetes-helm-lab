@@ -1,0 +1,34 @@
+# Compatibilidad: use values-qa.yaml o values-prod.yaml para el proyecto multiambiente.
+# Este archivo conserva una configuración local mínima equivalente a QA.
+namespace:
+  create: true
+  name: test-qa
+frontend:
+  image:
+    repository: test-frontend
+    tag: qa
+    pullPolicy: Never
+backend:
+  image:
+    repository: test-backend
+    tag: qa
+    pullPolicy: Never
+mongodb:
+  image:
+    repository: mongo
+    tag: "8"
+    pullPolicy: IfNotPresent
+secrets:
+  mode: local
+  local:
+    rootUsername: qaadmin
+    rootPassword: change-me-qa-local-only
+    database: testdbqa
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: test-qa.local
+      paths:
+        - path: /
+          pathType: Prefix

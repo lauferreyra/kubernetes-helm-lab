@@ -1,0 +1,7 @@
+apiVersion: project.openshift.io/v1
+kind: Project
+metadata:
+  name: test-qa
+  annotations:
+    openshift.io/display-name: "Test QA"
+    openshift.io/description: "React + NestJS + MongoDB"

@@ -1,0 +1,159 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- if .Values.networkPolicy.defaultDeny }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "test-platform.fullname" . }}-default-deny-all
+  namespace: {{ include "test-platform.namespace" . }}
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+{{- end }}
+{{- if .Values.networkPolicy.allowDns }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "test-platform.fullname" . }}-allow-dns
+  namespace: {{ include "test-platform.namespace" . }}
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+---
+{{- end }}
+{{- if and .Values.frontend.enabled .Values.networkPolicy.ingressController.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "test-platform.fullname" . }}-ingress-to-frontend
+  namespace: {{ include "test-platform.namespace" . }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "test-platform.selectorLabels" . | nindent 6 }}
+      app: frontend
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              {{- toYaml .Values.networkPolicy.ingressController.namespaceSelector | nindent 14 }}
+          podSelector:
+            matchLabels:
+              {{- toYaml .Values.networkPolicy.ingressController.podSelector | nindent 14 }}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.frontend.containerPort }}
+    {{- if .Values.networkPolicy.traefikController.enabled }}
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              {{- toYaml .Values.networkPolicy.traefikController.namespaceSelector | nindent 14 }}
+          podSelector:
+            matchLabels:
+              {{- toYaml .Values.networkPolicy.traefikController.podSelector | nindent 14 }}
+      ports:
+        - protocol: TCP
+          port: {{ .Values.frontend.containerPort }}
+    {{- end }}
+---
+{{- end }}
+{{- if and .Values.frontend.enabled .Values.backend.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "test-platform.fullname" . }}-frontend-egress-backend
+  namespace: {{ include "test-platform.namespace" . }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "test-platform.selectorLabels" . | nindent 6 }}
+      app: frontend
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "test-platform.selectorLabels" . | nindent 14 }}
+              app: backend
+      ports:
+        - protocol: TCP
+          port: {{ .Values.backend.containerPort }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "test-platform.fullname" . }}-frontend-to-backend
+  namespace: {{ include "test-platform.namespace" . }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "test-platform.selectorLabels" . | nindent 6 }}
+      app: backend
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "test-platform.selectorLabels" . | nindent 14 }}
+              app: frontend
+      ports:
+        - protocol: TCP
+          port: {{ .Values.backend.containerPort }}
+---
+{{- end }}
+{{- if and .Values.backend.enabled .Values.mongodb.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "test-platform.fullname" . }}-backend-egress-mongodb
+  namespace: {{ include "test-platform.namespace" . }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "test-platform.selectorLabels" . | nindent 6 }}
+      app: backend
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "test-platform.selectorLabels" . | nindent 14 }}
+              app: mongodb
+      ports:
+        - protocol: TCP
+          port: {{ .Values.mongodb.containerPort }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "test-platform.fullname" . }}-backend-to-mongodb
+  namespace: {{ include "test-platform.namespace" . }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "test-platform.selectorLabels" . | nindent 6 }}
+      app: mongodb
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              {{- include "test-platform.selectorLabels" . | nindent 14 }}
+              app: backend
+      ports:
+        - protocol: TCP
+          port: {{ .Values.mongodb.containerPort }}
+{{- end }}
+{{- end }}

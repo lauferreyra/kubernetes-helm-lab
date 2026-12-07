@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: test-qa
+  labels:
+    app.kubernetes.io/part-of: test-platform
+    environment: qa

@@ -1,0 +1,21 @@
+The {{ .Chart.Name }} release was installed.
+
+Namespace: {{ include "test-platform.namespace" . }}
+Release:   {{ .Release.Name }}
+
+Check resources:
+  kubectl -n {{ include "test-platform.namespace" . }} get pods,svc,ingress,pvc,networkpolicy
+
+{{- if .Values.ingress.enabled }}
+{{- range .Values.ingress.hosts }}
+Add the Minikube IP to /etc/hosts:
+  echo "$(minikube ip) {{ .host }}" | sudo tee -a /etc/hosts
+
+Open:
+  http://{{ .host }}
+{{- end }}
+{{- end }}
+
+Frontend -> Backend test:
+  kubectl -n {{ include "test-platform.namespace" . }} run frontend-debug --image=nicolaka/netshoot:latest --labels=app=frontend,app.kubernetes.io/instance={{ .Release.Name }} --restart=Never --command -- sleep 3600
+  kubectl -n {{ include "test-platform.namespace" . }} exec frontend-debug -- curl -sv http://{{ include "test-platform.fullname" . }}-backend:{{ .Values.backend.service.port }}{{ .Values.backend.healthPath }}

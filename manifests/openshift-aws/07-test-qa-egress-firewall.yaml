@@ -1,0 +1,21 @@
+apiVersion: k8s.ovn.org/v1
+kind: EgressFirewall
+metadata:
+  name: default
+  namespace: test-qa
+spec:
+  egress:
+    # Permitir DNS del cluster. Reemplazar por los CIDR reales del cluster.
+    - type: Allow
+      to:
+        cidrSelector: 172.30.0.0/16
+    # Ejemplos de destinos externos autorizados.
+    - type: Allow
+      to:
+        dnsName: api.example.com
+    - type: Allow
+      to:
+        dnsName: s3.amazonaws.com
+    - type: Deny
+      to:
+        cidrSelector: 0.0.0.0/0

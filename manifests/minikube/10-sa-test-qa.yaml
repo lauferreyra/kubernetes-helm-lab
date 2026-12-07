@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: test-app
+  namespace: test-qa
+  labels:
+    app.kubernetes.io/part-of: test-platform
+# En Minikube no se agrega una anotación IAM.
+# En ROSA/EKS podría utilizarse, según la integración configurada:
+# annotations:
+#   eks.amazonaws.com/role-arn: arn:aws:iam::<ACCOUNT_ID>:role/<ROLE_NAME>
+automountServiceAccountToken: false
